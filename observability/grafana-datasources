@@ -1,0 +1,4 @@
+Datasource	URL en Grafana	Puerto interno	Notas
+Prometheus	[http://prometheus.observability.svc.cluster.local:9090](http://prometheus.observability.svc.cluster.local:9090)	9090	Si usas un prefijo de ruta (--web.route-prefix), añádelo al final.
+Loki	[http://loki.observability.svc.cluster.local:3100](http://loki.observability.svc.cluster.local:3100)	3100	En Loki moderno, asegúrate de que el tipo de datasource sea Loki y no Promtail.
+Jaeger	[http://jaeger.observability.svc.cluster.local:16686](http://jaeger.observability.svc.cluster.local:16686)	16686	Puerto de la interfaz/API HTTP de consultas (no 4317/4318 de OTLP).

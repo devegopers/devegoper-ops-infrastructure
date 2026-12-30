@@ -1,0 +1,2 @@
+kubectl patch svc prometheus -n observability -p '{"spec":{"type":"NodePort","ports":[{"name":"http","port":9090,"targetPort":9090,"nodePort":30900}]}}'
+kubectl patch svc jaeger -n observability --type='json' -p='[{"op":"replace","path":"/spec/type","value":"NodePort"},{"op":"add","path":"/spec/ports/0/nodePort","value":31686}]'

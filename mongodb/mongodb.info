@@ -1,0 +1,66 @@
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+PASSWORD=devroot
+USERNAME=devroot
+HOSTNAME=192.168.1.200:30017
+---------------------------------------------------------------------------------------------
+echo "ping"
+docker run --rm -it mongo:8 \
+  mongosh "mongodb://${USERNAME}:${PASSWORD}@${HOSTNAME}/?authSource=admin" \
+  --eval "db.runCommand({ ping: 1 })"
+---------------------------------------------------------------------------------------------
+echo "list databases"
+docker run --rm -it mongo:8 \
+  mongosh "mongodb://${USERNAME}:${PASSWORD}@${HOSTNAME}/?authSource=admin" \
+  --eval "db.adminCommand({ listDatabases: 1 }).databases.forEach(d => print(d.name, d.sizeOnDisk))"
+---------------------------------------------------------------------------------------------
+echo "create database and user"
+DATABASE=degotel_svc_comments
+docker run --rm -it \
+  -e DATABASE="$DATABASE" \
+  mongo:8 \
+  mongosh "mongodb://${USERNAME}:${PASSWORD}@${HOSTNAME}/?authSource=admin" \
+  --eval '
+    const dbName = process.env.DATABASE;
+    const svcDb = db.getSiblingDB(dbName);
+    svcDb.createCollection("_bootstrap");
+    svcDb.createUser({
+      user: dbName,
+      pwd: dbName,
+      roles: [{ role: "readWrite", db: dbName }]
+    });
+  '
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+PASSWORD=devroot
+USERNAME=devroot
+HOSTNAME=192.168.1.200:30017
+NEW_DATABASE=degotel_svc_golden
+NEW_USERNAME=degotel_svc_golden
+NEW_PASSWORD=degotel_svc_golden
+---------------------------------------------------------------------------------------------
+echo "count collection items"
+docker run --rm -it mongo:8 \
+  mongosh "mongodb://${NEW_USERNAME}:${NEW_PASSWORD}@${HOSTNAME}/${NEW_DATABASE}?authSource=${NEW_DATABASE}" \
+  --eval "db.faqs.countDocuments()"
+1
+---------------------------------------------------------------------------------------------
+echo "show collection"
+docker run --rm -it mongo:8 \
+  mongosh --quiet "mongodb://${NEW_USERNAME}:${NEW_PASSWORD}@${HOSTNAME}/${NEW_DATABASE}?authSource=${NEW_DATABASE}" \
+  --eval "printjson(db.faqs.find().toArray())"
+---------------------------------------------------------------------------------------------
+echo "delete document"
+docker run --rm -it mongo:8 \
+  mongosh --quiet "mongodb://${NEW_USERNAME}:${NEW_PASSWORD}@${HOSTNAME}/${NEW_DATABASE}?authSource=${NEW_DATABASE}" \
+  --eval 'db.faqs.deleteOne({ _id: "05ddd5e5-1dc4-4516-bcaa-60e2a34cca97" })'
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+echo "dsn"
+MONGODB_URI=mongodb://degotel_svc_golden:degotel_svc_golden@$192.168.1.200/degotel_svc_golden?authSource=degotel_svc_golden
+---------------------------------------------------------------------------------------------
+
+
