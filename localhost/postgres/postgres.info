@@ -1,0 +1,30 @@
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+PASSWORD=devroot
+USERNAME=devroot
+HOSTNAME=192.168.1.100:30018
+---------------------------------------------------------------------------------------------
+echo "ping"
+docker run --rm postgres:18 \
+  psql "postgresql://${USERNAME}:${PASSWORD}@${HOSTNAME}/postgres" \
+  -c "SELECT 1;"
+---------------------------------------------------------------------------------------------
+echo "list databases"
+docker run --rm postgres:18 \
+  psql "postgresql://${USERNAME}:${PASSWORD}@${HOSTNAME}/postgres" \
+  -c "SELECT datname FROM pg_database WHERE datistemplate = false ORDER BY datname;"
+---------------------------------------------------------------------------------------------
+echo "create database and user"
+NEW_USERNAME=devegopers_svc_golden
+NEW_PASSWORD=devegopers_svc_golden
+docker run --rm postgres:18 \
+  psql "postgresql://${USERNAME}:${PASSWORD}@${HOSTNAME}/postgres" \
+  -c "CREATE USER \"${NEW_USERNAME}\" WITH PASSWORD '${NEW_PASSWORD}';" \
+  -c "CREATE DATABASE \"${NEW_USERNAME}\" OWNER \"${NEW_USERNAME}\";"
+---------------------------------------------------------------------------------------------
+echo "application connection"
+docker run --rm postgres:18 \
+  psql "postgresql://devegopers_svc_golden:devegopers_svc_golden@${HOSTNAME}/devegopers_svc_golden" \
+  -c "SELECT current_database(), current_user;"
+---------------------------------------------------------------------------------------------

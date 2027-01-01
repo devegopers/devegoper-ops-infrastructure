@@ -3,7 +3,7 @@
 ---------------------------------------------------------------------------------------------
 PASSWORD=devroot
 USERNAME=devroot
-HOSTNAME=192.168.1.200:30017
+HOSTNAME=192.168.1.100:30017
 ---------------------------------------------------------------------------------------------
 echo "ping"
 docker run --rm -it mongo:8 \
@@ -16,7 +16,7 @@ docker run --rm -it mongo:8 \
   --eval "db.adminCommand({ listDatabases: 1 }).databases.forEach(d => print(d.name, d.sizeOnDisk))"
 ---------------------------------------------------------------------------------------------
 echo "create database and user"
-DATABASE=degotel_svc_comments
+DATABASE=devegopers_svc_golden
 docker run --rm -it \
   -e DATABASE="$DATABASE" \
   mongo:8 \
@@ -37,9 +37,9 @@ docker run --rm -it \
 PASSWORD=devroot
 USERNAME=devroot
 HOSTNAME=192.168.1.200:30017
-NEW_DATABASE=degotel_svc_golden
-NEW_USERNAME=degotel_svc_golden
-NEW_PASSWORD=degotel_svc_golden
+NEW_DATABASE=devegopers_svc_golden
+NEW_USERNAME=devegopers_svc_golden
+NEW_PASSWORD=devegopers_svc_golden
 ---------------------------------------------------------------------------------------------
 echo "count collection items"
 docker run --rm -it mongo:8 \
@@ -60,7 +60,7 @@ docker run --rm -it mongo:8 \
 ---------------------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------------------
 echo "dsn"
-MONGODB_URI=mongodb://degotel_svc_golden:degotel_svc_golden@$192.168.1.200/degotel_svc_golden?authSource=degotel_svc_golden
+MONGODB_URI=mongodb://devegopers_svc_golden:devegopers_svc_golden@$192.168.1.200/devegopers_svc_golden?authSource=devegopers_svc_golden
 ---------------------------------------------------------------------------------------------
 
 
